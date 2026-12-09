@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "eNap",
-  description: "Cari dan sewa penginapan",
+  description: "Find and book your next stay",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

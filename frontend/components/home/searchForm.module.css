@@ -1,0 +1,127 @@
+.form {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin: 20px clamp(0px, 3vw, 40px) 0;
+  padding: 16px;
+  border: 1px solid #e8ded8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(18 28 42 / 10%);
+}
+
+.field {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8f9ff;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.field :is(input, select, strong) {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.field :is(input, select) {
+  color-scheme: light;
+}
+
+.guestGroup {
+  position: relative;
+  min-width: 0;
+}
+
+.guestGroup summary {
+  padding-inline-end: 26px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guestGroup summary::-webkit-details-marker {
+  display: none;
+}
+
+.guestGroup summary::after {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.guestInputs {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: max(100%, 200px);
+  padding: 8px;
+  border: 1px solid #e8ded8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(18 28 42 / 10%);
+}
+
+.submit {
+  min-height: 76px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--primary-dark);
+}
+
+.form :is(input, select, summary, button):focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+.status {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.status:empty {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: 0;
+  }
+
+  .submit {
+    grid-column: 1 / -1;
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 420px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
