@@ -1,0 +1,33 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  background: #eff4ff;
+}
+
+.image {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0s linear 650ms;
+}
+
+.image[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 650ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .image[data-active="true"] {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .frame {
+    aspect-ratio: 16 / 10;
+  }
+}

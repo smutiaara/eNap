@@ -1,30 +1,26 @@
-"use client";
-import { useEffect, useState } from "react";
+import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import HeroCarousel from "../components/home/heroCarousel";
+import PopularStays from "../components/home/popularStays";
+import SearchForm from "../components/home/searchForm";
+import TenantInvitation from "../components/home/tenantInvitation";
+import Footer from "../components/menubar/footer";
+import Navbar from "../components/menubar/navbar";
+import styles from "./home.module.css";
 
-async function check(path: string) {
-  try {
-    const res = await fetch(`/api${path}`);
-    const data = await res.json();
-    return res.ok ? `✅ ${data.message}` : `❌ ${data.message}`;
-  } catch {
-    return "❌ Backend tidak bisa dihubungi";
-  }
-}
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 export default function Home() {
-  const [api, setApi] = useState("check check...");
-  const [db, setDb] = useState("check check...");
-
-  useEffect(() => {
-    check("/health").then(setApi);
-    check("/db-check").then(setDb);
-  }, []);
-
   return (
-    <main className="p-8 space-y-2">
-      <h1 className="text-2xl font-bold">eNap</h1>
-      <p>Backend: {api}</p>
-      <p>Database: {db}</p>
-    </main>
+    <div lang="en" className={`${styles.home} ${jakarta.variable} ${dmSans.variable}`}>
+      <Navbar />
+      <main className={styles.main}>
+        <HeroCarousel />
+        <SearchForm />
+        <PopularStays />
+        <TenantInvitation />
+      </main>
+      <Footer />
+    </div>
   );
 }

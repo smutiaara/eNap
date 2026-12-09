@@ -1,0 +1,136 @@
+.section {
+  margin: 48px clamp(0px, 3vw, 40px) 0;
+}
+
+.controls,
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.categories button,
+.filter summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #e8ded8;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.categories button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.filter {
+  position: relative;
+}
+
+.filter summary {
+  list-style: none;
+}
+
+.filter summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter label {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  padding: 12px;
+  border: 1px solid #e8ded8;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgb(18 28 42 / 10%);
+}
+
+.filter select {
+  padding: 8px;
+  border-radius: 6px;
+  background: #f8f9ff;
+  color-scheme: light;
+}
+
+.section :is(button, summary, select):focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+.heading {
+  margin: 32px 0 20px;
+}
+
+.heading h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.heading p {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.heading a {
+  flex-shrink: 0;
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.heading a:hover {
+  text-decoration: underline;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+@media (max-width: 1050px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .section {
+    margin-inline: 0;
+  }
+
+  .controls,
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filter label {
+    inset-inline: 0 auto;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
