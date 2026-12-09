@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
+import { checkCloudinary } from "../lib/cloudinary.js";
 
 const router = Router();
 
@@ -14,6 +15,11 @@ router.get("/db-check", async (req, res) => {
   } catch {
     res.status(500).json({ message: "belum nyambung databasenya :[" });
   }
+});
+
+router.get("/cloudinary-check", async (req, res) => {
+  const result = await checkCloudinary();
+  res.status(result.ok ? 200 : 500).json(result);
 });
 
 export default router;
