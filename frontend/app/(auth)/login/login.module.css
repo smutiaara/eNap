@@ -164,6 +164,10 @@
   accent-color: #a9532f;
 }
 
+.options a {
+  margin-inline-start: auto;
+}
+
 .submit {
   background: #a9532f;
   color: #fff;
