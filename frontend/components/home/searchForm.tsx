@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./searchForm.module.css";
 
 const destinations = ["Bali", "Bandung", "Yogyakarta", "Lombok"];
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
 function localToday() {
   const now = new Date();
@@ -30,7 +30,7 @@ function StayFields() {
         </select>
       </label>
       <CheckInField />
-      <label className={styles.field}>Duration (nights) <input name="nights" type="number" min="1" defaultValue="3" required /></label>
+      <label className={styles.field}>Duration (nights) <input name="nights" type="number" min="1" max="30" defaultValue="3" required /></label>
     </>
   );
 }
@@ -51,11 +51,6 @@ function GuestFields() {
   );
 }
 
-function searchSummary(data: FormData) {
-  const date = dateFormat.format(new Date(`${data.get("checkIn")}T00:00:00Z`));
-  return `Search preview: ${data.get("destination")}, check-in on ${date}. Nights: ${data.get("nights")}, guests: ${data.get("guests")}, rooms: ${data.get("rooms")}.`;
-}
-
 function validateDate(form: HTMLFormElement) {
   const date = form.elements.namedItem("checkIn") as HTMLInputElement;
   if (date.value >= localToday()) return true;
@@ -69,22 +64,23 @@ function revealInvalidField(event: FormEvent<HTMLFormElement>) {
   if (group) group.open = true;
 }
 
-function submitSearch(event: FormEvent<HTMLFormElement>, showSummary: (message: string) => void) {
+function submitSearch(event: FormEvent<HTMLFormElement>, navigate: (url: string) => void) {
   event.preventDefault();
   const form = event.currentTarget;
-  if (validateDate(form)) showSummary(searchSummary(new FormData(form)));
+  if (!validateDate(form)) return;
+  const params = new URLSearchParams();
+  for (const [key, value] of new FormData(form)) params.set(key, String(value));
+  navigate(`/properties?${params}`);
 }
 
 export default function SearchForm() {
-  const [summary, setSummary] = useState("");
+  const router = useRouter();
   return (
-    <form className={styles.form} aria-label="Find stays"
-      onChange={() => setSummary("")} onInvalidCapture={revealInvalidField}
-      onSubmit={(event) => submitSearch(event, setSummary)}>
+    <form className={styles.form} aria-label="Find stays" action="/properties"
+      onInvalidCapture={revealInvalidField} onSubmit={(event) => submitSearch(event, router.push)}>
       <StayFields />
       <GuestFields />
       <button className={styles.submit} type="submit">Search Stays</button>
-      <output className={styles.status}>{summary}</output>
     </form>
   );
 }

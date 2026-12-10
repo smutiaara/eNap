@@ -98,16 +98,6 @@
   outline-offset: 2px;
 }
 
-.status {
-  grid-column: 1 / -1;
-  color: var(--ink-muted);
-  font-size: 14px;
-}
-
-.status:empty {
-  display: none;
-}
-
 @media (max-width: 1050px) {
   .form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
