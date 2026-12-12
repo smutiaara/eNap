@@ -1,13 +1,13 @@
+import { devUserIdFor } from "./api";
 
 export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; message: string };
 
-const DEV_USER_ID = process.env.NEXT_PUBLIC_DEV_USER_ID;
-
 export async function apiServer<T>(path: string): Promise<ApiResult<T>> {
   const headers = new Headers();
-  if (DEV_USER_ID) headers.set("x-dev-user-id", DEV_USER_ID);
+  const devUserId = devUserIdFor(path);
+  if (devUserId) headers.set("x-dev-user-id", devUserId);
 
   try {
     const res = await fetch(`${process.env.BACKEND_URL}/api${path}`, { headers });

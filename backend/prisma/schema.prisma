@@ -112,6 +112,9 @@ model Property {
   address     String
   latitude    Float
   longitude   Float
+  // Dikirim ke tamu di email konfirmasi & pengingat H-1 (boleh kosong -> teks default)
+  checkInInstructions String? @db.Text
+  houseRules          String? @db.Text
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
@@ -197,6 +200,10 @@ model Transaction {
   proofUploadedAt     DateTime?
   cancelledAt         DateTime?
   cancelledBy         CancelledBy?
+  rejectionReason     String?           @db.Text
+  rejectedAt          DateTime?
+  confirmedAt         DateTime?
+  reminderSentAt      DateTime?
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 

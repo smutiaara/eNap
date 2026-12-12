@@ -1,18 +1,13 @@
 /// <reference path="../types/express.d.ts" />
 import type { Request, Response } from "express";
 import { AppError } from "../utils/AppError.js";
+import { parseId } from "../utils/parseId.js";
 import {
   createTransactionSchema,
   listTransactionsSchema,
   quoteSchema,
 } from "../validations/transaction.validation.js";
 import * as transactionService from "../services/transaction.service.js";
-
-function parseId(value: unknown) {
-  const id = Number(value);
-  if (!Number.isInteger(id) || id < 1) throw new AppError(400, "ID pesanan tidak valid");
-  return id;
-}
 
 export async function getQuote(req: Request, res: Response) {
   const parsed = quoteSchema.safeParse(req.query);
