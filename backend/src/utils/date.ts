@@ -19,3 +19,14 @@ export function getNights(checkIn: Date, checkOut: Date): Date[] {
   }
   return nights;
 }
+
+// Jam sekarang di WIB (0–23), dipakai untuk menjadwalkan pengingat check-in pukul 12.00
+export function hourInJakarta(): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date()),
+  );
+}

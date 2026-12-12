@@ -42,6 +42,9 @@ export type Transaction = {
   proofUploadedAt: string | null;
   cancelledAt: string | null;
   cancelledBy: CancelledBy | null;
+  rejectionReason: string | null;
+  rejectedAt: string | null;
+  confirmedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -102,4 +105,35 @@ export type TransactionDetail = Transaction & {
     };
   };
   review: { id: number } | null;
+};
+
+export type TenantOrderItem = Pick<
+  Transaction,
+  | "id"
+  | "orderNumber"
+  | "checkIn"
+  | "checkOut"
+  | "guests"
+  | "totalPrice"
+  | "status"
+  | "paymentMethod"
+  | "paymentDeadline"
+  | "paymentProofUrl"
+  | "proofUploadedAt"
+  | "rejectionReason"
+  | "rejectedAt"
+  | "confirmedAt"
+  | "cancelledBy"
+  | "cancelledAt"
+  | "createdAt"
+> & {
+  user: { id: number; name: string; email: string };
+  room: { id: number; name: string; property: { id: number; name: string } };
+};
+
+export type TenantOrderListResponse = {
+  data: TenantOrderItem[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+  counts: StatusCounts;
+  properties: { id: number; name: string }[];
 };

@@ -1,5 +1,55 @@
+/**
+ * ================================================================
+ *  DAFTAR API eNap  (semua diawali /api)
+ * ================================================================
+ *  Login sementara: header `x-dev-user-id` (devAuth)
+ *    - tenant = 1, Rina (user) = 2, Budi (belum verifikasi) = 3
+ *  Kalau menambah endpoint baru, perbarui juga daftar ini.
+ *
+ *  ── Sistem ─────────────────────────── health.routes.ts
+ *  GET    /api/health              cek API jalan
+ *  GET    /api/db-check            cek koneksi database (Neon)
+ *  GET    /api/cloudinary-check    cek koneksi Cloudinary
+ *
+ *  ── User ───────────────────────────── user.routes.ts
+ *  GET    /api/users/me            data user yang sedang login     [login]
+ *
+ *  ── Transaksi User ─────────────────── transaction.routes.ts
+ *  GET    /api/transactions/quote                hitung harga + cek ketersediaan
+ *         ?roomId&checkIn&checkOut&guests        (tanpa login)
+ *  POST   /api/transactions                      buat pesanan               [USER]
+ *         body: roomId, checkIn, checkOut, guests, paymentMethod
+ *  GET    /api/transactions                      daftar pesanan user        [login]
+ *         ?status&orderNumber&from&to&page&limit
+ *  GET    /api/transactions/:id                  detail pesanan             [login]
+ *  PATCH  /api/transactions/:id/payment-proof    upload bukti bayar         [login]
+ *         form-data: paymentProof (.jpg/.png)
+ *  PATCH  /api/transactions/:id/cancel           user batalkan pesanan      [login]
+ *         (hanya sebelum bukti diupload)
+ *
+ *  ── Transaksi Tenant ───────────────── tenant-transaction.routes.ts
+ *  GET    /api/tenant/transactions               daftar pesanan di properti milik tenant  [TENANT]
+ *         ?status&search&propertyId&from&to&page&limit
+ *         (search = no. booking atau nama tamu)
+ *  PATCH  /api/tenant/transactions/:id/accept    terima pembayaran → PROCESSED + email konfirmasi  [TENANT]
+ *         (email berisi detail pesanan + tata cara check-in + aturan properti)
+ *  PATCH  /api/tenant/transactions/:id/reject    tolak pembayaran → WAITING_PAYMENT             [TENANT]
+ *         body: { reason }
+ *  PATCH  /api/tenant/transactions/:id/cancel    tenant batalkan pesanan                         [TENANT]
+ *         (hanya sebelum bukti diupload)
+ *
+ *  ── Cron (sistem, dipanggil Vercel Cron) ── cron.routes.ts
+ *  GET    /api/cron/checkin-reminders   kirim email pengingat check-in H-1        [CRON_SECRET]
+ *         header: Authorization: Bearer <CRON_SECRET>; tiap hari 12.00 WIB (backend/vercel.json)
+ *
+ *  ── Belum dipasang ─────────────────── auth.routes.ts
+ *  POST   /auth/register   (file ada, tapi belum di-router.use di bawah)
+ * ================================================================
+ */
 import { Router } from "express";
+import cronRoutes from "./cron.routes.js";
 import healthRoutes from "./health.routes.js";
+import tenantTransactionRoutes from "./tenant-transaction.routes.js";
 import transactionRoutes from "./transaction.routes.js";
 import userRoutes from "./user.routes.js";
 
@@ -8,5 +58,7 @@ const router = Router();
 router.use("/", healthRoutes);
 router.use("/transactions", transactionRoutes);
 router.use("/users", userRoutes);
+router.use("/tenant/transactions", tenantTransactionRoutes);
+router.use("/cron", cronRoutes);
 
 export default router;

@@ -10,7 +10,7 @@ import type {
 } from "../validations/transaction.validation.js";
 
 const MAX_NIGHTS = 30;
-const PAYMENT_WINDOW_MS = 60 * 60 * 1000;
+export const PAYMENT_WINDOW_MS = 60 * 60 * 1000;
 
 type Db = Prisma.TransactionClient;
 

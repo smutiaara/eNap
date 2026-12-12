@@ -13,7 +13,7 @@ import CancelOrderButton from "./cancelOrderButton";
 export default function PaymentView({ trx }: { trx: TransactionDetail }) {
   const tenant = trx.room.property.tenant;
   const isManual = trx.paymentMethod === "MANUAL_TRANSFER";
-  const wasRejected = Boolean(trx.paymentProofUrl);
+  const wasRejected = Boolean(trx.rejectionReason);
   const canCancel = !trx.paymentProofUrl;
 
   return (
@@ -49,10 +49,13 @@ export default function PaymentView({ trx }: { trx: TransactionDetail }) {
           </section>
 
           {wasRejected && (
-            <p className="rounded-xl bg-danger-50 p-4 text-sm text-danger-600">
-              Your previous payment proof was rejected by the tenant. Please upload the correct
-              proof before the deadline.
-            </p>
+            <div className="space-y-1 rounded-xl bg-danger-50 p-4 text-sm text-danger-600">
+              <p className="font-semibold">Your previous payment proof was rejected</p>
+              <p>
+                Reason from the tenant: <span className="italic">&ldquo;{trx.rejectionReason}&rdquo;</span>
+              </p>
+              <p>Please upload the correct proof before the deadline.</p>
+            </div>
           )}
 
           {isManual ? (
