@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { PopularProperty } from "./popularProperties";
+import type { CatalogProperty } from "./popularProperties";
 import styles from "./propertyCard.module.css";
 
 type CardProps = {
-  property: PopularProperty;
+  property: CatalogProperty;
   favorite: boolean;
   onFavorite: () => void;
 };
@@ -14,8 +14,9 @@ const rupiah = new Intl.NumberFormat("id-ID");
 function CardPhoto({ property, favorite, onFavorite }: CardProps) {
   return (
     <div className={styles.media}>
-      <Image className={styles.photo} src={property.photo} alt="" fill
-        sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 1050px) 45vw, 300px" />
+      {safePhoto(property.photo) && <Image className={styles.photo} src={property.photo} alt="" fill
+        unoptimized={property.photo.startsWith("https://")}
+        sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 1050px) 45vw, 300px" />}
       <span className={styles.badge}>{property.label}</span>
       <button type="button" aria-pressed={favorite} onClick={onFavorite}
         className={styles.favorite} aria-label={`Favorite ${property.name}`}>
@@ -25,7 +26,11 @@ function CardPhoto({ property, favorite, onFavorite }: CardProps) {
   );
 }
 
-function CardPrice({ property }: { property: PopularProperty }) {
+function safePhoto(photo: string) {
+  return /^\/(?![/\\])/.test(photo) || /^https:\/\/[^\s/]+\//.test(photo);
+}
+
+function CardPrice({ property }: { property: CatalogProperty }) {
   return (
     <div className={styles.priceRow}>
       <span><strong>Rp{rupiah.format(property.price)}</strong> /night</span>
@@ -36,12 +41,12 @@ function CardPrice({ property }: { property: PopularProperty }) {
   );
 }
 
-function CardBody({ property }: { property: PopularProperty }) {
+function CardBody({ property }: { property: CatalogProperty }) {
   return (
     <div className={styles.body}>
       <div className={styles.meta}>
         <span>{property.location}</span>
-        <span aria-label={`Rating ${property.rating} from ${property.reviews} reviews`}>★ {property.rating} ({property.reviews})</span>
+        {property.reviews > 0 && <span aria-label={`Rating ${property.rating} from ${property.reviews} reviews`}>★ {property.rating} ({property.reviews})</span>}
       </div>
       <h3>{property.name}</h3>
       <p>{property.highlights}</p>

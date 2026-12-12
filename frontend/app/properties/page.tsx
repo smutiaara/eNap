@@ -5,13 +5,13 @@ import Footer from "../../components/menubar/footer";
 import Navbar from "../../components/menubar/navbar";
 import { categories, categoryLabels } from "../../components/properties/popularProperties";
 import home from "../home.module.css";
-import { catalogHref, getCatalog, sortLabels } from "./catalog";
+import { catalogHref, loadCatalog, sortLabels } from "./catalog";
 import CatalogGrid from "./catalogGrid";
 import styles from "./catalog.module.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
-type Catalog = ReturnType<typeof getCatalog>;
+type Catalog = Awaited<ReturnType<typeof loadCatalog>>;
 type Search = PageProps<"/properties">["searchParams"];
 
 export const metadata = { title: "Find Stays | eNap" };
@@ -27,48 +27,60 @@ function CategorySelect({ category }: { category: Catalog["filters"]["category"]
   );
 }
 
-function CatalogFilters({ filters }: { filters: Catalog["filters"] }) {
+function SortSelect({ sort }: { sort: Catalog["filters"]["sort"] }) {
+  return (
+    <label>Sort by
+      <select name="sort" defaultValue={sort}>
+        {Object.entries(sortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function CatalogFilters({ filters, stay }: Pick<Catalog, "filters" | "stay">) {
   return (
     <form action="/properties" className={styles.filters} aria-label="Filter stays">
+      {stay && Object.entries(stay).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       <label>Property name <input name="name" defaultValue={filters.name} maxLength={100} placeholder="e.g. Villa Sawah" /></label>
       <CategorySelect category={filters.category} />
-      <label>Sort by
-        <select name="sort" defaultValue={filters.sort}>
-          {Object.entries(sortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
+      <SortSelect sort={filters.sort} />
       <button type="submit">Apply</button>
     </form>
   );
 }
 
 function Pagination({ catalog }: { catalog: Catalog }) {
-  const { page, pages, filters } = catalog;
+  const { page, pages, filters, stay } = catalog;
   if (pages < 2) return null;
   return (
     <nav className={styles.pagination} aria-label="Property results pages">
-      {page > 1 && <Link href={catalogHref(filters, page - 1)}>Previous</Link>}
+      {page > 1 && <Link href={catalogHref(filters, page - 1, stay)}>Previous</Link>}
       {Array.from({ length: pages }, (_, i) => (
-        <Link key={i} href={catalogHref(filters, i + 1)} aria-current={page === i + 1 ? "page" : undefined}>{i + 1}</Link>
+        <Link key={i} href={catalogHref(filters, i + 1, stay)} aria-current={page === i + 1 ? "page" : undefined}>{i + 1}</Link>
       ))}
-      {page < pages && <Link href={catalogHref(filters, page + 1)}>Next</Link>}
+      {page < pages && <Link href={catalogHref(filters, page + 1, stay)}>Next</Link>}
     </nav>
   );
 }
 
 async function CatalogContent({ searchParams }: { searchParams: Search }) {
-  const catalog = getCatalog(await searchParams);
+  const catalog = await loadCatalog(await searchParams);
+  const { stay, filters, error } = catalog;
   return (
     <main className={styles.catalog}>
-      <h1>{catalog.total} {catalog.total === 1 ? "stay" : "stays"} in Bali</h1>
-      <p className={styles.description}>Find stays and compare nightly rates.</p>
-      <CatalogFilters key={catalogHref(catalog.filters, 1)} filters={catalog.filters} />
-      {catalog.total ? <CatalogGrid properties={catalog.properties} /> : (
-        <p className={styles.empty}>No stays found. Try a different name or category.</p>
-      )}
+      <h1>{error ? "Find Stays" : `${catalog.total} ${catalog.total === 1 ? "stay" : "stays"} in ${stay?.destination || "Bali"}`}</h1>
+      <p className={styles.description}>{stay ? `${stay.checkIn} · ${stay.nights} night(s) · ${stay.guests} guest(s) · ${stay.rooms} room(s)` : "Find stays and compare nightly rates."}</p>
+      <CatalogFilters key={catalogHref(filters, 1, stay)} filters={filters} stay={stay} />
+      <CatalogResults catalog={catalog} />
       <Pagination catalog={catalog} />
     </main>
   );
+}
+
+function CatalogResults({ catalog }: { catalog: Catalog }) {
+  if (catalog.error) return <p className={styles.empty} role="alert">{catalog.error}</p>;
+  if (catalog.total) return <CatalogGrid properties={catalog.properties} />;
+  return <p className={styles.empty}>No stays found. Try a different destination, dates, or filter.</p>;
 }
 
 export default function PropertiesPage({ searchParams }: PageProps<"/properties">) {

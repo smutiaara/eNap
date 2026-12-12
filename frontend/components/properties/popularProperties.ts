@@ -20,6 +20,8 @@ export type PopularProperty = {
   photo: string;
 };
 
+export type CatalogProperty = Omit<PopularProperty, "category"> & { category: string };
+
 export const popularProperties: PopularProperty[] = [
   {
     id: 1, name: "Villa Sawah Ubud", location: "Gianyar, Bali", category: "Vila",
