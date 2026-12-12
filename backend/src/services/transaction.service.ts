@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { uploadImage } from "../lib/cloudinary.js";
 import { AppError } from "../utils/AppError.js";
 import { formatDateOnly, getNights, toDateOnly, todayInJakarta } from "../utils/date.js";
+import { stopGatewayPayment } from "./payment.service.js";
 import type {
   CreateTransactionInput,
   ListTransactionsInput,
@@ -332,6 +333,9 @@ export async function cancelTransaction(userId: number, id: number) {
   if (transaction.status !== "WAITING_PAYMENT" || transaction.paymentProofUrl) {
     throw new AppError(400, "Pesanan tidak bisa dibatalkan setelah bukti pembayaran dikirim");
   }
+
+  // Midtrans: tolak kalau ternyata sudah lunas, expire kalau masih pending (mis. VA sudah dibuat)
+  await stopGatewayPayment(transaction);
 
   const updated = await prisma.transaction.updateMany({
     where: { id, userId, status: "WAITING_PAYMENT", paymentProofUrl: null },

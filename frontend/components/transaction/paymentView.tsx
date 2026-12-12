@@ -9,6 +9,7 @@ import Countdown from "./countdown";
 import CopyButton from "./copyButton";
 import UploadProofForm from "./uploadProofForm";
 import CancelOrderButton from "./cancelOrderButton";
+import MidtransPayButton from "./midtransPayButton";
 
 export default function PaymentView({ trx }: { trx: TransactionDetail }) {
   const tenant = trx.room.property.tenant;
@@ -87,10 +88,15 @@ export default function PaymentView({ trx }: { trx: TransactionDetail }) {
               </section>
             </>
           ) : (
-            <section className="rounded-2xl border border-outline bg-white p-6 text-sm text-ink-600">
-              {/* TODO: tombol bayar Midtrans (Snap) dikerjakan di langkah payment gateway */}
-              Payment via Midtrans will be available soon. Your room is reserved until the
-              deadline above.
+            <section className="space-y-4 rounded-2xl border border-outline bg-white p-6">
+              <div>
+                <h2 className="font-semibold text-ink-900">Pay with Midtrans</h2>
+                <p className="mt-1 text-sm text-ink-600">
+                  Choose e-wallet, virtual account, or card in the Midtrans window. Your booking is
+                  confirmed automatically once the payment succeeds.
+                </p>
+              </div>
+              <MidtransPayButton transactionId={trx.id} />
             </section>
           )}
 
@@ -98,7 +104,9 @@ export default function PaymentView({ trx }: { trx: TransactionDetail }) {
             <div className="space-y-2">
               <CancelOrderButton transactionId={trx.id} />
               <p className="text-center text-xs text-ink-500">
-                Bookings can only be canceled before the payment proof is sent.
+                {isManual
+                  ? "Bookings can only be canceled before the payment proof is sent."
+                  : "Bookings can only be canceled before the payment is completed."}
               </p>
             </div>
           )}
