@@ -7,6 +7,11 @@ export const categoryLabels: Record<(typeof categories)[number], string> = {
   "Rumah Tamu": "Guest House",
 };
 
+export function matchesCategory(actual: string, category: (typeof categories)[number]) {
+  const normalized = actual.trim().toLowerCase();
+  return [category, categoryLabels[category]].some((label) => label.toLowerCase() === normalized);
+}
+
 export type PopularProperty = {
   id: number;
   name: string;
@@ -20,7 +25,7 @@ export type PopularProperty = {
   photo: string;
 };
 
-export type CatalogProperty = Omit<PopularProperty, "category"> & { category: string };
+export type CatalogProperty = Omit<PopularProperty, "category"> & { category: string; distanceKm?: number };
 
 export const popularProperties: PopularProperty[] = [
   {

@@ -51,9 +51,12 @@
  * ================================================================
  */
 import { Router } from "express";
+import authRoutes from "./auth.routes.js";
 import cronRoutes from "./cron.routes.js";
 import healthRoutes from "./health.routes.js";
 import propertyRoutes from "./property.routes.js";
+import regionRoutes from "./region.routes.js";
+import tenantPropertyRoutes from "./tenant-property.routes.js";
 import tenantTransactionRoutes from "./tenant-transaction.routes.js";
 import transactionRoutes from "./transaction.routes.js";
 import userRoutes from "./user.routes.js";
@@ -63,7 +66,10 @@ const router = Router();
 router.use("/", healthRoutes);
 router.use("/transactions", transactionRoutes);
 router.use("/users", userRoutes);
+router.use("/auth", authRoutes);
 router.use("/properties", propertyRoutes);
+router.use("/regions", regionRoutes);
+router.use("/tenant/properties", tenantPropertyRoutes);
 router.use("/tenant/transactions", tenantTransactionRoutes);
 router.use("/cron", cronRoutes);
 

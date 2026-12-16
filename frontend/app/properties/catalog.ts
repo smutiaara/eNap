@@ -1,4 +1,4 @@
-import { categories, categoryLabels, popularProperties, type CatalogProperty } from "../../components/properties/popularProperties";
+import { categories, matchesCategory, type CatalogProperty } from "../../components/properties/popularProperties";
 import { apiServer } from "../../lib/api-server";
 
 export const sortLabels = {
@@ -7,6 +7,7 @@ export const sortLabels = {
   "name-desc": "Name Z–A",
   "price-asc": "Lowest price",
   "price-desc": "Highest price",
+  nearest: "Nearest to destination",
 };
 
 const compare: Record<keyof typeof sortLabels, (a: CatalogProperty, b: CatalogProperty) => number> = {
@@ -15,6 +16,7 @@ const compare: Record<keyof typeof sortLabels, (a: CatalogProperty, b: CatalogPr
   "name-desc": (a, b) => b.name.localeCompare(a.name, "id"),
   "price-asc": (a, b) => a.price - b.price,
   "price-desc": (a, b) => b.price - a.price,
+  nearest: (a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity),
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -35,8 +37,7 @@ function filterProperties(properties: CatalogProperty[], filters: ReturnType<typ
   const name = filters.name.toLocaleLowerCase("id");
   const category = filters.category;
   return properties.filter((property) =>
-    (!category || [category, categoryLabels[category]].some((label) =>
-      label.toLowerCase() === property.category.toLowerCase())) &&
+    (!category || matchesCategory(property.category, category)) &&
     property.name.toLocaleLowerCase("id").includes(name)).sort(compare[filters.sort]);
 }
 
@@ -51,22 +52,32 @@ function getCatalog(params: Params, properties: CatalogProperty[]) {
 }
 
 function readStay(params: Params) {
-  if (["destination", "checkIn", "nights", "guests", "rooms"].every((key) => params[key] === undefined)) return null;
+  if (["destination", "province", "city", "checkIn", "nights", "guests", "rooms"].every((key) => params[key] === undefined)) return null;
+  const province = readText(params.province, 100);
+  const city = readText(params.city, 100);
   return {
-    destination: readText(params.destination, 100), checkIn: readText(params.checkIn, 10),
+    destination: city || province || readText(params.destination, 100), checkIn: readText(params.checkIn, 10),
+    ...(province && { province }),
+    ...(city && { city }),
     nights: readText(params.nights, 10), guests: readText(params.guests, 10), rooms: readText(params.rooms, 10),
   };
 }
 
 export async function loadCatalog(params: Params) {
   const stay = readStay(params);
-  if (!stay) return { ...getCatalog(params, popularProperties), stay, error: "" };
-  const response = await apiServer<CatalogProperty[]>(`/properties?${new URLSearchParams(stay)}`);
-  if (response.ok) return { ...getCatalog(params, response.data), stay, error: "" };
+  const query = new URLSearchParams(stay ?? {});
+  const nearest = Boolean(stay?.province && stay.city) && params.sort === "nearest";
+  const catalogParams = !nearest && params.sort === "nearest" ? { ...params, sort: "popular" } : params;
+  if (nearest) query.set("nearest", "true");
+  const response = await apiServer<CatalogProperty[]>(stay ? `/properties?${query}` : "/properties/catalog");
+  if (response.ok) {
+    const distanceWarning = nearest && response.data.some((property) => property.distanceKm === undefined);
+    return { ...getCatalog(catalogParams, response.data), stay, distanceWarning, error: "" };
+  }
   const error = response.status === 400
     ? "Check your destination, dates, guest count, and room count."
     : "We couldn’t load stays right now. Please try again.";
-  return { ...getCatalog(params, []), stay, error };
+  return { ...getCatalog(catalogParams, []), stay, distanceWarning: false, error };
 }
 
 export function catalogHref(filters: ReturnType<typeof readFilters>, page: number, stay: ReturnType<typeof readStay>) {

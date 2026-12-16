@@ -36,6 +36,7 @@ export default function TenantOrdersPage(props: PageProps<"/tenant/orders">) {
     <main className="min-h-screen bg-surface-50">
       <div className="mx-auto max-w-6xl space-y-6 px-6 py-10">
         <div>
+          <Link href="/tenant/properties" className="font-semibold text-ink-900">My Properties</Link>
           <h1 className="text-3xl font-bold text-ink-900">Orders</h1>
           <p className="mt-1 text-ink-600">
             Review payment proofs and manage bookings for your properties.

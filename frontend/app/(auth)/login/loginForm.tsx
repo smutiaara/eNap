@@ -1,30 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, type FormEvent } from "react";
 import AccountOptions, { type AccountRole } from "../accountOptions";
+import PasswordField from "../passwordField";
+import { apiFetch } from "../../../lib/api";
+import { AuthResult, continueWithGoogle, fieldValue, useAuthRequest } from "../authClient";
 import styles from "./login.module.css";
 
-type Result = { text: string; success: boolean };
-const exampleEmails = { user: "tamu@example.com", tenant: "tenant@example.com" };
-const examplePassword = "EnapDemo123";
 const emailStorageKeys = { user: "enap-demo-email", tenant: "enap-tenant-email" };
-
-function PasswordField() {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className={styles.field}>
-      <label htmlFor="login-password">Password</label>
-      <span className={styles.password}>
-        <input id="login-password" type={visible ? "text" : "password"} required minLength={8}
-          placeholder="Enter your password" autoComplete="current-password" />
-        <button type="button" aria-controls="login-password" onClick={() => setVisible(!visible)}>
-          {visible ? "Hide" : "Show"}
-        </button>
-      </span>
-    </div>
-  );
-}
 
 function EmailField({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
   return (
@@ -35,14 +20,16 @@ function EmailField({ inputRef }: { inputRef: React.RefObject<HTMLInputElement |
   );
 }
 
-function LoginActions({ rememberRef }: { rememberRef: React.RefObject<HTMLInputElement | null> }) {
+function LoginActions({ rememberRef, pending }: {
+  rememberRef: React.RefObject<HTMLInputElement | null>; pending: boolean;
+}) {
   return (
     <>
       <div className={styles.options}>
         <label><input ref={rememberRef} type="checkbox" /> Remember my email</label>
         <Link href="/reset-password">Forgot password?</Link>
       </div>
-      <button className={styles.submit} type="submit">Log in</button>
+      <button className={styles.submit} type="submit" disabled={pending}>{pending ? "Please wait…" : "Log in"}</button>
     </>
   );
 }
@@ -72,34 +59,39 @@ function saveEmail(role: AccountRole, email: string, remember: boolean) {
   }
 }
 
-function simulateLogin(event: FormEvent<HTMLFormElement>, role: AccountRole, remember: boolean): Result {
-  event.preventDefault();
-  const fields = event.currentTarget.elements;
-  const email = (fields.namedItem("login-email") as HTMLInputElement).value.trim().toLowerCase();
-  const password = fields.namedItem("login-password") as HTMLInputElement;
-  if (!Object.values(exampleEmails).includes(email) || password.value !== examplePassword) {
-    return { text: "Incorrect email or password.", success: false };
-  }
-  if (email !== exampleEmails[role]) {
-    return { text: `Select ${role === "tenant" ? "User" : "Tenant"} to log in with this account.`, success: false };
-  }
+async function submitLogin(form: HTMLFormElement, role: AccountRole, remember: boolean) {
+  const email = fieldValue(form, "login-email").trim().toLowerCase();
+  await apiFetch("/auth/login", { method: "POST", body: JSON.stringify({
+    email, password: fieldValue(form, "login-password"), role: role.toUpperCase(),
+  }) });
   saveEmail(role, email, remember);
-  password.value = "";
-  return { text: "You’re logged in. Welcome back!", success: true };
+}
+
+function useLogin(role: AccountRole) {
+  const { run, pending, result, clear } = useAuthRequest();
+  const { emailRef, rememberRef } = useRememberedEmail(role);
+  const router = useRouter();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    void run(async () => {
+      await submitLogin(form, role, rememberRef.current?.checked ?? false);
+      router.replace("/");
+    });
+  };
+  return { emailRef, rememberRef, pending, result, clear, submit, run };
 }
 
 export default function LoginForm({ role }: { role: AccountRole }) {
-  const [result, setResult] = useState<Result>();
-  const { emailRef, rememberRef } = useRememberedEmail(role);
-  const google = () => setResult({ text: "Google sign-in is unavailable. Please use your email and password.", success: false });
+  const { emailRef, rememberRef, pending, result, clear, submit, run } = useLogin(role);
   return (
-    <form className={styles.form} onChange={() => setResult(undefined)}
-      onSubmit={(event) => setResult(simulateLogin(event, role, rememberRef.current?.checked ?? false))}>
-      <AccountOptions mode="login" role={role} onGoogle={google} />
+    <form className={styles.form} onChange={clear} onSubmit={submit}>
+      <AccountOptions mode="login" role={role} pending={pending} onGoogle={() => void run(() => continueWithGoogle(role, "login"))} />
       <EmailField inputRef={emailRef} />
-      <PasswordField />
-      <LoginActions rememberRef={rememberRef} />
-      {result && <p role={result.success ? "status" : "alert"} className={result.success ? styles.success : styles.error}>{result.text}</p>}
+      <PasswordField id="login-password" label="Password" autoComplete="current-password"
+        placeholder="Enter your password" />
+      <LoginActions rememberRef={rememberRef} pending={pending} />
+      <AuthResult result={result} />
     </form>
   );
 }
