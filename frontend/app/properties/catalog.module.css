@@ -23,6 +23,9 @@
   font-size: 15px;
 }
 
+.searchLink { color: var(--primary-dark); font-weight: 600; text-decoration: underline; }
+.distanceNotice { margin-bottom: 1rem; padding: .75rem 1rem; border-radius: .6rem; background: var(--hero-surface); }
+
 .filters {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr auto;
