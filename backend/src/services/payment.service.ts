@@ -2,7 +2,6 @@ import { prisma } from "../lib/prisma.js";
 import {
   createSnapTransaction,
   expireTransaction,
-  formatMidtransTime,
   getTransactionStatus,
   isValidSignature,
   type MidtransStatus,
@@ -89,8 +88,10 @@ export async function getPaymentToken(userId: number, id: number) {
         },
       ],
       customer_details: { first_name: transaction.user.name, email: transaction.user.email },
-      // Kedaluwarsa di Midtrans = batas bayar di eNap, supaya tidak ada pembayaran setelah auto-cancel
-      expiry: { start_time: formatMidtransTime(now), unit: "minute", duration: minutesLeft },
+      // Kedaluwarsa di Midtrans = sisa waktu bayar di eNap, supaya tidak ada pembayaran setelah auto-cancel.
+      // start_time sengaja tidak dikirim: Midtrans memakai jamnya sendiri sebagai waktu mulai,
+      // jadi tetap benar walaupun jam laptop/server kita tidak tepat.
+      expiry: { unit: "minute", duration: minutesLeft },
       callbacks: { finish: `${process.env.APP_URL}/transactions/${transaction.id}` },
     });
   } catch (err) {

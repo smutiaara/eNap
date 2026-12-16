@@ -50,7 +50,7 @@ export type SnapRequest = {
   transaction_details: { order_id: string; gross_amount: number };
   item_details?: { id: string; name: string; price: number; quantity: number }[];
   customer_details?: { first_name: string; email: string };
-  expiry?: { start_time: string; unit: "minute" | "hour" | "day"; duration: number };
+  expiry?: { start_time?: string; unit: "minute" | "hour" | "day"; duration: number };
   callbacks?: { finish: string };
 };
 
