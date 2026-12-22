@@ -15,7 +15,15 @@ function configure() {
   });
 }
 
-export function uploadImage(buffer: Buffer, folder: string): Promise<string> {
+export async function uploadImage(buffer: Buffer, folder: string): Promise<string> {
+  return (await uploadImageAsset(buffer, folder)).secure_url;
+}
+
+export function removeImage(publicId: string) {
+  return cloudinary.uploader.destroy(publicId);
+}
+
+export function uploadImageAsset(buffer: Buffer, folder: string): Promise<{ secure_url: string; public_id: string }> {
   configure();
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -25,7 +33,7 @@ export function uploadImage(buffer: Buffer, folder: string): Promise<string> {
           console.error("❌ Upload Cloudinary gagal:", error?.message ?? error);
           return reject(new AppError(502, "Upload gambar gagal, coba lagi beberapa saat"));
         }
-        resolve(result.secure_url);
+        resolve(result);
       },
     );
     stream.end(buffer);

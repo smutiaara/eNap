@@ -1,6 +1,7 @@
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { GoogleNotice } from "./authClient";
 import styles from "./login/login.module.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
@@ -26,6 +27,7 @@ export default function AuthCard({ title, intro, children, footer }: Props) {
         <AuthHeader />
         <h1 id="auth-title">{title}</h1>
         <p className={styles.intro}>{intro}</p>
+        <Suspense fallback={null}><GoogleNotice /></Suspense>
         {children}
         <p className={styles.footer}>{footer}</p>
       </section>

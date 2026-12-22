@@ -1,8 +1,13 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { getNights, toDateOnly } from "../utils/date.js";
+import { distanceKm } from "./geocoding.service.js";
+import { findRegencyCenter } from "./region.service.js";
 
-type Stay = { destination: string; checkIn: string; nights: number; guests: number; rooms: number };
+type Stay = {
+  destination: string; province?: string; city?: string; nearest?: "true";
+  checkIn: string; nights: number; guests: number; rooms: number;
+};
 type Booking = { checkIn: Date; checkOut: Date };
 const lombokAreas = ["Lombok", "Mataram"];
 
@@ -12,6 +17,16 @@ function matchesDestination(destination: string): Prisma.PropertyWhereInput[] {
     { city: { contains: area, mode: "insensitive" } },
     { province: { equals: area, mode: "insensitive" } },
   ]);
+}
+
+function locationFilter({ destination, province, city }: Stay): Prisma.PropertyWhereInput {
+  if (!province) return { OR: matchesDestination(destination) };
+  const provinceNames = [province, province.replace(/^DI\s+/i, "")];
+  const cityNames = city ? [city, city.replace(/^(?:Kabupaten|Kota)\s+/i, "")] : [];
+  return {
+    province: { in: provinceNames, mode: "insensitive" },
+    city: city ? { in: cityNames, mode: "insensitive" } : undefined,
+  };
 }
 
 function activeBookings(checkIn: Date, checkOut: Date): Prisma.TransactionWhereInput {
@@ -38,7 +53,7 @@ function availableRooms(stay: Stay, checkIn: Date, checkOut: Date): Prisma.RoomW
 
 function findProperties(stay: Stay, checkIn: Date, checkOut: Date) {
   return prisma.property.findMany({
-    where: { deletedAt: null, OR: matchesDestination(stay.destination) },
+    where: { deletedAt: null, ...locationFilter(stay) },
     include: {
       category: { select: { name: true } },
       reviews: { select: { rating: true } },
@@ -56,7 +71,9 @@ function countBooked(bookings: Booking[], night: Date) {
 
 type SearchProperty = Awaited<ReturnType<typeof findProperties>>[number];
 
-function toResult(property: SearchProperty, room: SearchProperty["rooms"][number]) {
+type ResultRoom = Pick<SearchProperty["rooms"][number], "basePrice" | "maxGuests" | "images">;
+
+function toResult(property: Omit<SearchProperty, "rooms">, room: ResultRoom, origin?: { lat: number; lng: number }) {
   const ratings = property.reviews.map((review) => review.rating);
   const rating = ratings.length ? (ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(2) : "";
   return {
@@ -64,7 +81,14 @@ function toResult(property: SearchProperty, room: SearchProperty["rooms"][number
     category: property.category.name, label: property.category.name, price: room.basePrice,
     rating, reviews: ratings.length, highlights: `Up to ${room.maxGuests} guests per room`,
     photo: property.images[0] ?? room.images[0] ?? "",
+    ...(origin && { distanceKm: distanceKm(origin, { lat: property.latitude, lng: property.longitude }) }),
   };
+}
+
+function findAvailableRoom(property: SearchProperty, nights: Date[], rooms: number) {
+  return property.rooms.filter((room) => nights.every((night) =>
+    room.quantity - countBooked(room.transactions, night) >= rooms))
+    .sort((a, b) => a.basePrice - b.basePrice)[0];
 }
 
 export async function searchStays(stay: Stay) {
@@ -73,10 +97,27 @@ export async function searchStays(stay: Stay) {
   checkOut.setUTCDate(checkOut.getUTCDate() + stay.nights);
   const nights = getNights(checkIn, checkOut);
   const properties = await findProperties(stay, checkIn, checkOut);
+  const origin = stay.nearest && stay.city && stay.province
+    ? await findRegencyCenter(stay.city, stay.province).catch(() => undefined) : undefined;
   return properties.flatMap((property) => {
-    const room = property.rooms.filter((item) => nights.every((night) =>
-      item.quantity - countBooked(item.transactions, night) >= stay.rooms))
-      .sort((a, b) => a.basePrice - b.basePrice)[0];
-    return room ? [toResult(property, room)] : [];
+    const room = findAvailableRoom(property, nights, stay.rooms);
+    return room ? [toResult(property, room, origin)] : [];
   });
+}
+
+export async function listProperties(province?: string) {
+  const properties = await prisma.property.findMany({
+    where: {
+      deletedAt: null,
+      ...(province && { province: { equals: province, mode: "insensitive" } }),
+      rooms: { some: { deletedAt: null, quantity: { gt: 0 } } },
+    },
+    include: {
+      category: { select: { name: true } },
+      reviews: { select: { rating: true } },
+      rooms: { where: { deletedAt: null, quantity: { gt: 0 } }, orderBy: { basePrice: "asc" }, take: 1 },
+    },
+    orderBy: { id: "asc" },
+  });
+  return properties.flatMap((property) => property.rooms[0] ? [toResult(property, property.rooms[0])] : []);
 }

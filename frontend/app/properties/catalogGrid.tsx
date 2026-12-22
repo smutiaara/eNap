@@ -5,15 +5,15 @@ import type { CatalogProperty } from "../../components/properties/popularPropert
 import PropertyCard from "../../components/properties/propertyCard";
 import styles from "./catalog.module.css";
 
-function ResultCard({ property }: { property: CatalogProperty }) {
+function ResultCard({ property, detailQuery }: { property: CatalogProperty; detailQuery?: string }) {
   const [favorite, setFavorite] = useState(false);
-  return <PropertyCard property={property} favorite={favorite} onFavorite={() => setFavorite(!favorite)} />;
+  return <PropertyCard property={property} detailQuery={detailQuery} favorite={favorite} onFavorite={() => setFavorite(!favorite)} />;
 }
 
-export default function CatalogGrid({ properties }: { properties: CatalogProperty[] }) {
+export default function CatalogGrid({ properties, detailQuery }: { properties: CatalogProperty[]; detailQuery?: string }) {
   return (
     <div className={styles.grid}>
-      {properties.map((property) => <ResultCard key={property.id} property={property} />)}
+      {properties.map((property) => <ResultCard key={property.id} property={property} detailQuery={detailQuery} />)}
     </div>
   );
 }

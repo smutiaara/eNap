@@ -3,18 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import PropertyCard from "../properties/propertyCard";
-import { categories, categoryLabels, popularProperties, type PopularProperty } from "../properties/popularProperties";
+import { categories, categoryLabels, matchesCategory, type CatalogProperty } from "../properties/popularProperties";
 import styles from "./popularStays.module.css";
 
 const allCategories = ["All Properties", ...categories] as const;
 type Category = (typeof allCategories)[number];
 type SortOrder = "popular" | "price-asc" | "price-desc";
 
-function visibleProperties(category: Category, sort: SortOrder) {
-  const matches = popularProperties.filter((property) =>
-    category === "All Properties" || property.category === category);
-  if (sort === "popular") return matches;
-  return matches.sort((a, b) => sort === "price-asc" ? a.price - b.price : b.price - a.price);
+const compare: Record<SortOrder, (a: CatalogProperty, b: CatalogProperty) => number> = {
+  popular: (a, b) => Number(b.rating) - Number(a.rating) || b.reviews - a.reviews,
+  "price-asc": (a, b) => a.price - b.price,
+  "price-desc": (a, b) => b.price - a.price,
+};
+
+function visibleProperties(properties: CatalogProperty[], category: Category, sort: SortOrder) {
+  return properties.filter((property) => category === "All Properties" || matchesCategory(property.category, category))
+    .sort(compare[sort]).slice(0, 8);
 }
 
 function CategoryButtons({ selected, onSelect }: { selected: Category; onSelect: (value: Category) => void }) {
@@ -48,8 +52,8 @@ function GridHeading() {
   return (
     <div className={styles.heading}>
       <div>
-        <h2 id="popular-stays">Popular Stays in Bali</h2>
-        <p>Top-rated stays, picked from guest reviews.</p>
+        <h2 id="popular-stays">Explore Stays</h2>
+        <p>Browse stays across destinations and compare nightly prices.</p>
       </div>
       <Link href="/properties">See all <span aria-hidden="true">→</span></Link>
     </div>
@@ -65,12 +69,13 @@ function useFavorites() {
 }
 
 type GridProps = {
-  properties: PopularProperty[];
+  properties: CatalogProperty[];
   favorites: number[];
   onFavorite: (id: number) => void;
 };
 
 function StaysGrid({ properties, favorites, onFavorite }: GridProps) {
+  if (!properties.length) return <p className={styles.message}>No stays found in this category.</p>;
   return (
     <div className={styles.grid}>
       {properties.map((property) => (
@@ -81,7 +86,16 @@ function StaysGrid({ properties, favorites, onFavorite }: GridProps) {
   );
 }
 
-export default function PopularStays() {
+export function PopularStaysMessage({ children }: { children: string }) {
+  return (
+    <section className={styles.section} aria-labelledby="popular-stays">
+      <GridHeading />
+      <p className={styles.message} role="status">{children}</p>
+    </section>
+  );
+}
+
+export default function PopularStays({ properties }: { properties: CatalogProperty[] }) {
   const [category, setCategory] = useState<Category>("All Properties");
   const [sort, setSort] = useState<SortOrder>("popular");
   const { favorites, toggleFavorite } = useFavorites();
@@ -92,7 +106,7 @@ export default function PopularStays() {
         <PriceFilter sort={sort} onSort={setSort} />
       </div>
       <GridHeading />
-      <StaysGrid properties={visibleProperties(category, sort)} favorites={favorites} onFavorite={toggleFavorite} />
+      <StaysGrid properties={visibleProperties(properties, category, sort)} favorites={favorites} onFavorite={toggleFavorite} />
     </section>
   );
 }

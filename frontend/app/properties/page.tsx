@@ -27,11 +27,12 @@ function CategorySelect({ category }: { category: Catalog["filters"]["category"]
   );
 }
 
-function SortSelect({ sort }: { sort: Catalog["filters"]["sort"] }) {
+function SortSelect({ sort, city }: { sort: Catalog["filters"]["sort"]; city?: string }) {
   return (
     <label>Sort by
       <select name="sort" defaultValue={sort}>
-        {Object.entries(sortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        {Object.entries(sortLabels).filter(([value]) => city || value !== "nearest")
+          .map(([value, label]) => <option key={value} value={value}>{value === "nearest" ? `Nearest to ${city}` : label}</option>)}
       </select>
     </label>
   );
@@ -43,7 +44,7 @@ function CatalogFilters({ filters, stay }: Pick<Catalog, "filters" | "stay">) {
       {stay && Object.entries(stay).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       <label>Property name <input name="name" defaultValue={filters.name} maxLength={100} placeholder="e.g. Villa Sawah" /></label>
       <CategorySelect category={filters.category} />
-      <SortSelect sort={filters.sort} />
+      <SortSelect sort={filters.sort} city={stay?.province ? stay.city : undefined} />
       <button type="submit">Apply</button>
     </form>
   );
@@ -68,9 +69,16 @@ async function CatalogContent({ searchParams }: { searchParams: Search }) {
   const { stay, filters, error } = catalog;
   return (
     <main className={styles.catalog}>
-      <h1>{error ? "Find Stays" : `${catalog.total} ${catalog.total === 1 ? "stay" : "stays"} in ${stay?.destination || "Bali"}`}</h1>
+      <h1>{error ? "Find Stays" : `${catalog.total} ${catalog.total === 1 ? "stay" : "stays"}${stay ? ` in ${stay.destination}` : ""}`}</h1>
       <p className={styles.description}>{stay ? `${stay.checkIn} · ${stay.nights} night(s) · ${stay.guests} guest(s) · ${stay.rooms} room(s)` : "Find stays and compare nightly rates."}</p>
+      {stay && <p className={styles.description}>
+        {stay.city ? <Link className={styles.searchLink} href="/#search-stays">Change destination</Link> :
+          <>To sort by distance, <Link className={styles.searchLink} href="/#search-stays">choose a city or regency</Link>.</>}
+      </p>}
       <CatalogFilters key={catalogHref(filters, 1, stay)} filters={filters} stay={stay} />
+      {catalog.distanceWarning && <p className={styles.distanceNotice} role="status">
+        Distance isn’t available for every stay right now. You can still browse and book them.
+      </p>}
       <CatalogResults catalog={catalog} />
       <Pagination catalog={catalog} />
     </main>
@@ -79,8 +87,16 @@ async function CatalogContent({ searchParams }: { searchParams: Search }) {
 
 function CatalogResults({ catalog }: { catalog: Catalog }) {
   if (catalog.error) return <p className={styles.empty} role="alert">{catalog.error}</p>;
-  if (catalog.total) return <CatalogGrid properties={catalog.properties} />;
+  if (catalog.total) return <CatalogGrid properties={catalog.properties} detailQuery={detailQuery(catalog.stay)} />;
   return <p className={styles.empty}>No stays found. Try a different destination, dates, or filter.</p>;
+}
+
+function detailQuery(stay: Catalog["stay"]) {
+  if (!stay) return undefined;
+  const checkOut = new Date(`${stay.checkIn}T00:00:00Z`);
+  checkOut.setUTCDate(checkOut.getUTCDate() + Number(stay.nights));
+  if (!Number.isFinite(checkOut.getTime())) return undefined;
+  return new URLSearchParams({ checkIn: stay.checkIn, checkOut: checkOut.toISOString().slice(0, 10), guests: stay.guests }).toString();
 }
 
 export default function PropertiesPage({ searchParams }: PageProps<"/properties">) {

@@ -35,6 +35,16 @@
   color-scheme: light;
 }
 
+.regionError {
+  color: #a31d1d;
+  font-size: 12px;
+}
+
+.regionError button {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .guestGroup {
   position: relative;
   min-width: 0;

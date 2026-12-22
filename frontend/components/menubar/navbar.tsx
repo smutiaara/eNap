@@ -1,14 +1,6 @@
 import Link from "next/link";
 import styles from "../../app/home.module.css";
-
-function AccountLinks() {
-  return (
-    <div className={styles.account}>
-      <Link href="/login">Log in</Link>
-      <Link href="/register" className={styles.signup}>Sign up</Link>
-    </div>
-  );
-}
+import AccountLinks from "./accountLinks";
 
 export default function Navbar({ active = "home" }: { active?: "home" | "properties" }) {
   return (

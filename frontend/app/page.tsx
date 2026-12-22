@@ -1,6 +1,6 @@
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import HeroCarousel from "../components/home/heroCarousel";
-import PopularStays from "../components/home/popularStays";
+import PopularStaysSection from "../components/home/popularStaysSection";
 import SearchForm from "../components/home/searchForm";
 import TenantInvitation from "../components/home/tenantInvitation";
 import Footer from "../components/menubar/footer";
@@ -17,7 +17,7 @@ export default function Home() {
       <main className={styles.main}>
         <HeroCarousel />
         <SearchForm />
-        <PopularStays />
+        <PopularStaysSection />
         <TenantInvitation />
       </main>
       <Footer />

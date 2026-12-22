@@ -2,9 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import DestinationField from "./destinationField";
 import styles from "./searchForm.module.css";
-
-const destinations = ["Bali", "Bandung", "Yogyakarta", "Lombok"];
 
 function localToday() {
   const now = new Date();
@@ -24,11 +23,7 @@ function CheckInField() {
 function StayFields() {
   return (
     <>
-      <label className={styles.field}>Destination
-        <select name="destination" defaultValue="Bali" required>
-          {destinations.map((place) => <option key={place}>{place}</option>)}
-        </select>
-      </label>
+      <DestinationField />
       <CheckInField />
       <label className={styles.field}>Duration (nights) <input name="nights" type="number" min="1" max="30" defaultValue="3" required /></label>
     </>
@@ -76,7 +71,7 @@ function submitSearch(event: FormEvent<HTMLFormElement>, navigate: (url: string)
 export default function SearchForm() {
   const router = useRouter();
   return (
-    <form className={styles.form} aria-label="Find stays" action="/properties"
+    <form id="search-stays" className={styles.form} aria-label="Find stays" action="/properties"
       onInvalidCapture={revealInvalidField} onSubmit={(event) => submitSearch(event, router.push)}>
       <StayFields />
       <GuestFields />
