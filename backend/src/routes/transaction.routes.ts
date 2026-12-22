@@ -7,6 +7,7 @@ import {
   listTransactions,
   uploadPaymentProof,
 } from "../controllers/transaction.controller.js";
+import { checkPaymentStatus, getPaymentToken } from "../controllers/payment.controller.js";
 import { devAuth } from "../middlewares/devAuth.middleware.js";
 import { uploadPaymentProofFile } from "../middlewares/upload.middleware.js";
 
@@ -21,5 +22,7 @@ router.get("/", listTransactions);
 router.get("/:id", getTransactionDetail);
 router.patch("/:id/payment-proof", uploadPaymentProofFile, uploadPaymentProof);
 router.patch("/:id/cancel", cancelTransaction);
+router.post("/:id/payment-token", getPaymentToken);
+router.post("/:id/payment-status", checkPaymentStatus);
 
 export default router;

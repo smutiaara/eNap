@@ -4,6 +4,7 @@ import { AppError } from "../utils/AppError.js";
 import { toDateOnly } from "../utils/date.js";
 import { expireOverdueTransactions, PAYMENT_WINDOW_MS } from "./transaction.service.js";
 import { sendBookingConfirmation } from "./notification.service.js";
+import { stopGatewayPayment } from "./payment.service.js";
 import type { TenantListTransactionsInput } from "../validations/tenant-transaction.validation.js";
 
 // Aturan utama: tenant hanya boleh melihat/mengubah pesanan di properti miliknya.
@@ -180,6 +181,9 @@ export async function cancelByTenant(tenantId: number, id: number) {
   if (transaction.status !== "WAITING_PAYMENT" || transaction.paymentProofUrl) {
     throw new AppError(400, "Pesanan hanya bisa dibatalkan sebelum user mengunggah bukti pembayaran");
   }
+
+  // Midtrans: tolak kalau ternyata sudah lunas, expire kalau masih pending
+  await stopGatewayPayment(transaction);
 
   const updated = await prisma.transaction.updateMany({
     where: { id, status: "WAITING_PAYMENT", paymentProofUrl: null },

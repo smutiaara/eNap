@@ -161,10 +161,13 @@ export default function OrderTable({ orders }: { orders: TenantOrderItem[] }) {
 function StatusNote({ order }: { order: TenantOrderItem }) {
   const noteClass = "mt-1 text-xs text-ink-500";
 
+  const isGateway = order.paymentMethod === "PAYMENT_GATEWAY";
+
   if (order.status === "WAITING_PAYMENT") {
     return (
       <>
         {order.rejectionReason && <p className="mt-1 text-xs text-danger-600">Proof rejected</p>}
+        {isGateway && <p className={noteClass}>Via Midtrans</p>}
         <p className={noteClass}>Due {formatDateTime(order.paymentDeadline)}</p>
       </>
     );
@@ -173,7 +176,11 @@ function StatusNote({ order }: { order: TenantOrderItem }) {
     return <p className={noteClass}>Proof sent {formatDateTime(order.proofUploadedAt)}</p>;
   }
   if (order.status === "PROCESSED" && order.confirmedAt) {
-    return <p className={noteClass}>Confirmed {formatDateTime(order.confirmedAt)}</p>;
+    return (
+      <p className={noteClass}>
+        {isGateway ? "Paid via Midtrans" : "Confirmed"} {formatDateTime(order.confirmedAt)}
+      </p>
+    );
   }
   if (order.status === "CANCELLED" && order.cancelledBy) {
     return <p className={noteClass}>{CANCELLED_BY_LABEL[order.cancelledBy]}</p>;

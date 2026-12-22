@@ -29,7 +29,15 @@
  *  PATCH  /api/transactions/:id/payment-proof    upload bukti bayar         [login]
  *         form-data: paymentProof (.jpg/.png)
  *  PATCH  /api/transactions/:id/cancel           user batalkan pesanan      [login]
- *         (hanya sebelum bukti diupload)
+ *         (hanya sebelum bukti diupload; untuk Midtrans: transaksi di Midtrans ikut di-expire)
+ *  POST   /api/transactions/:id/payment-token    buat/ambil Snap token Midtrans  [login]
+ *         → { token, redirectUrl }  (hanya paymentMethod PAYMENT_GATEWAY)
+ *  POST   /api/transactions/:id/payment-status   cek status bayar ke Midtrans    [login]
+ *         lunas → PROCESSED + email konfirmasi; gagal/expire → CANCELLED
+ *
+ *  ── Pembayaran (Midtrans) ──────────── payment.routes.ts
+ *  POST   /api/payments/midtrans/notification    webhook dari Midtrans   [signature_key]
+ *         (URL ini didaftarkan di dashboard Midtrans → Payment Notification URL)
  *
  *  ── Transaksi Tenant ───────────────── tenant-transaction.routes.ts
  *  GET    /api/tenant/transactions               daftar pesanan di properti milik tenant  [TENANT]
@@ -54,6 +62,7 @@ import { Router } from "express";
 import authRoutes from "./auth.routes.js";
 import cronRoutes from "./cron.routes.js";
 import healthRoutes from "./health.routes.js";
+import paymentRoutes from "./payment.routes.js";
 import propertyRoutes from "./property.routes.js";
 import regionRoutes from "./region.routes.js";
 import tenantPropertyRoutes from "./tenant-property.routes.js";
@@ -72,5 +81,6 @@ router.use("/regions", regionRoutes);
 router.use("/tenant/properties", tenantPropertyRoutes);
 router.use("/tenant/transactions", tenantTransactionRoutes);
 router.use("/cron", cronRoutes);
+router.use("/payments", paymentRoutes);
 
 export default router;

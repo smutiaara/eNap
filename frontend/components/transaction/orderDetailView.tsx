@@ -14,14 +14,26 @@ const METHOD_LABEL = {
 export default function OrderDetailView({
   trx,
   justSent,
+  justPaid = false,
 }: {
   trx: TransactionDetail;
   justSent: boolean;
+  justPaid?: boolean;
 }) {
   const property = trx.room.property;
 
   return (
     <div className="space-y-6">
+      {justPaid && trx.status === "PROCESSED" && (
+        <div className="rounded-2xl border border-success-600 bg-success-50 p-5">
+          <p className="font-semibold text-success-600">Payment successful!</p>
+          <p className="text-sm text-ink-700">
+            Your booking is confirmed. We&apos;ve emailed you the booking details and check-in
+            instructions.
+          </p>
+        </div>
+      )}
+
       {justSent && trx.status === "WAITING_CONFIRMATION" && (
         <div className="rounded-2xl border border-success-600 bg-success-50 p-5">
           <p className="font-semibold text-success-600">Payment proof sent!</p>

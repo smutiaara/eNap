@@ -20,7 +20,7 @@ export default function TransactionDetailPage(props: PageProps<"/transactions/[i
 
 async function DetailContent({ params, searchParams }: PageProps<"/transactions/[id]">) {
   const { id } = await params;
-  const { sent } = await searchParams;
+  const { sent, paid } = await searchParams;
 
   const result = await apiServer<{ data: TransactionDetail }>(
     `/transactions/${encodeURIComponent(id)}`,
@@ -44,5 +44,5 @@ async function DetailContent({ params, searchParams }: PageProps<"/transactions/
   const trx = result.data.data;
   if (trx.status === "WAITING_PAYMENT") return <PaymentView trx={trx} />;
   if (trx.status === "CANCELLED") return <CanceledView trx={trx} />;
-  return <OrderDetailView trx={trx} justSent={sent === "1"} />;
+  return <OrderDetailView trx={trx} justSent={sent === "1"} justPaid={paid === "1"} />;
 }
