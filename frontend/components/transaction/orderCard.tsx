@@ -20,9 +20,8 @@ function OrderAction({ order }: { order: TransactionListItem }) {
   }
 
   if (order.canReview) {
-    // TODO: arahkan ke form review setelah fitur review dibuat
     return (
-      <Link href={detailHref} className={linkClass}>
+      <Link href={`${detailHref}#review`} className={linkClass}>
         Write a Review
       </Link>
     );

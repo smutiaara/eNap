@@ -1,3 +1,5 @@
+import type { Review } from "./review";
+
 export type PaymentMethod = "MANUAL_TRANSFER" | "PAYMENT_GATEWAY";
 
 export type TransactionStatus =
@@ -104,7 +106,8 @@ export type TransactionDetail = Transaction & {
       };
     };
   };
-  review: { id: number } | null;
+  review: Review | null;
+  canReview: boolean;
 };
 
 export type TenantOrderItem = Pick<

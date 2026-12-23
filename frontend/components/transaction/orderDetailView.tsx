@@ -5,6 +5,8 @@ import { detailToSummary } from "@/lib/transaction";
 import PriceSummary from "./priceSummary";
 import BookingStepper from "./bookingStepper";
 import StatusBadge from "./statusBadge";
+import ReviewContent from "@/components/reviews/reviewContent";
+import ReviewForm from "@/components/reviews/reviewForm";
 
 const METHOD_LABEL = {
   MANUAL_TRANSFER: "Manual bank transfer",
@@ -62,6 +64,19 @@ export default function OrderDetailView({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
+          {(trx.canReview || trx.review) && (
+            <section id="review" className="rounded-2xl border border-outline bg-white p-6">
+              <h2 className="mb-4 font-semibold text-ink-900">
+                {trx.review ? "Your review" : "Write a review"}
+              </h2>
+              {trx.review ? (
+                <ReviewContent review={trx.review} />
+              ) : (
+                <ReviewForm transactionId={trx.id} />
+              )}
+            </section>
+          )}
+
           <section className="rounded-2xl border border-outline bg-white p-6">
             <h2 className="mb-4 font-semibold text-ink-900">Stay details</h2>
             <dl className="grid grid-cols-2 gap-4 text-sm">
