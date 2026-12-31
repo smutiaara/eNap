@@ -12,6 +12,11 @@ export function todayInJakarta(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
 
+// Sudah lewat TANGGAL check-out (WIB): baru true mulai keesokan harinya
+export function hasCheckedOut(checkOut: Date): boolean {
+  return formatDateOnly(checkOut) < todayInJakarta();
+}
+
 export function getNights(checkIn: Date, checkOut: Date): Date[] {
   const nights: Date[] = [];
   for (let t = checkIn.getTime(); t < checkOut.getTime(); t += DAY_MS) {

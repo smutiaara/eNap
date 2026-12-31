@@ -50,6 +50,19 @@
  *  PATCH  /api/tenant/transactions/:id/cancel    tenant batalkan pesanan                         [TENANT]
  *         (hanya sebelum bukti diupload)
  *
+ *  ── Review ─────────────────────────── review.routes.ts
+ *  POST   /api/reviews                           user kirim review            [USER]
+ *         body: { transactionId, rating (1-5), comment }
+ *         (setelah tanggal check-out, 1x per pesanan)
+ *  GET    /api/reviews/property/:propertyId      review di halaman properti   (tanpa login)
+ *         ?page&limit
+ *
+ *  ── Review Tenant ──────────────────── tenant-review.routes.ts
+ *  GET    /api/tenant/reviews                    review di properti milik tenant  [TENANT]
+ *         ?page&limit
+ *  PATCH  /api/tenant/reviews/:id/reply          tenant balas review (1x)         [TENANT]
+ *         body: { reply }
+ *
  *  ── Cron (sistem, dipanggil Vercel Cron) ── cron.routes.ts
  *  GET    /api/cron/checkin-reminders   kirim email pengingat check-in H-1        [CRON_SECRET]
  *         header: Authorization: Bearer <CRON_SECRET>; tiap hari 12.00 WIB (backend/vercel.json)
@@ -65,7 +78,9 @@ import healthRoutes from "./health.routes.js";
 import paymentRoutes from "./payment.routes.js";
 import propertyRoutes from "./property.routes.js";
 import regionRoutes from "./region.routes.js";
+import reviewRoutes from "./review.routes.js";
 import tenantPropertyRoutes from "./tenant-property.routes.js";
+import tenantReviewRoutes from "./tenant-review.routes.js";
 import tenantTransactionRoutes from "./tenant-transaction.routes.js";
 import transactionRoutes from "./transaction.routes.js";
 import userRoutes from "./user.routes.js";
@@ -80,6 +95,8 @@ router.use("/properties", propertyRoutes);
 router.use("/regions", regionRoutes);
 router.use("/tenant/properties", tenantPropertyRoutes);
 router.use("/tenant/transactions", tenantTransactionRoutes);
+router.use("/reviews", reviewRoutes);
+router.use("/tenant/reviews", tenantReviewRoutes);
 router.use("/cron", cronRoutes);
 router.use("/payments", paymentRoutes);
 

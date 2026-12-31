@@ -2,7 +2,7 @@ import { Prisma, type PeakSeasonRate } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { uploadImage } from "../lib/cloudinary.js";
 import { AppError } from "../utils/AppError.js";
-import { formatDateOnly, getNights, toDateOnly, todayInJakarta } from "../utils/date.js";
+import { formatDateOnly, getNights, hasCheckedOut, toDateOnly, todayInJakarta } from "../utils/date.js";
 import { stopGatewayPayment } from "./payment.service.js";
 import type {
   CreateTransactionInput,
@@ -14,6 +14,11 @@ const MAX_NIGHTS = 30;
 export const PAYMENT_WINDOW_MS = 60 * 60 * 1000;
 
 type Db = Prisma.TransactionClient;
+
+// Dipakai frontend untuk menampilkan tombol / form "Write a Review"
+function canReview(item: { status: string; checkOut: Date; review: { id: number } | null }) {
+  return item.status === "PROCESSED" && hasCheckedOut(item.checkOut) && !item.review;
+}
 
 function parseStay(input: QuoteInput) {
   const checkIn = toDateOnly(input.checkIn);
@@ -237,10 +242,9 @@ export async function listTransactions(userId: number, query: ListTransactionsIn
     counts.ALL += group._count._all;
   }
 
-  const now = new Date();
   const data = items.map((item) => ({
     ...item,
-    canReview: item.status === "PROCESSED" && item.checkOut < now && !item.review,
+    canReview: canReview(item),
   }));
 
   return {
@@ -287,11 +291,20 @@ export async function getTransactionDetail(userId: number, id: number) {
           },
         },
       },
-      review: { select: { id: true } },
+      review: {
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          tenantReply: true,
+          repliedAt: true,
+          createdAt: true,
+        },
+      },
     },
   });
   if (!transaction) throw new AppError(404, "Pesanan tidak ditemukan");
-  return transaction;
+  return { ...transaction, canReview: canReview(transaction) };
 }
 
 export async function uploadPaymentProof(
